@@ -587,61 +587,34 @@ about .about-content .education,
     border-radius: 12px;
     box-shadow: 0 0 20px rgba(48, 46, 77, 0.08);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
-    min-height: 120px;
+    min-height: 68px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
 }
 
 .skills .skills-content .skill-item{
     flex: 0 0 23%;
     max-width: 23%;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 .skills .skills-content .skill-item h5{
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--text-black-900);
-    line-height: 28px;
-    text-transform: capitalize;
-    padding-top: 10px;
-    margin-bottom: 12px;
+    line-height: 22px;
+    display: flex;
+    align-items: center;
+    padding-top: 0;
+    margin-bottom: 0;
 }
 
 .skills .skills-content .skill-item h5 i{
     color: var(--skin-color);
     margin-right: 10px;
-}
-
-.skills .skills-content .skill-item .progress{
-    height: 7px;
-    width: 100%;
-    background: var(--bg-black-50);
-    position: relative;
-    border-radius: 4px;
-    margin-top: auto;
-    margin-bottom: 18px;
-}
-
-.skills .skills-content .skill-item .progress .progress-in{
-    position: absolute;
-    height: 100%;
-    left: 0;
-    top: 0;
-    border-radius: 4px;
-    background-color: var(--skin-color);
-    transition: width 1.2s ease;
-}
-
-.skills .skills-content .skill-item .skill-percent{
-    position: absolute;
-    right: 16px;
-    top: -34px;
-    color: var(--text-black-900);
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 28px;
+    flex-shrink: 0;
 }
 
 .skills .skills-content .skill-item:hover{
@@ -971,6 +944,7 @@ about .about-content .experience{
     .certifications .cert-card{
         flex: 0 0 calc(50% - 15px);
         max-width: calc(50% - 15px);
+        min-width: 0;
     }
 }
 
@@ -1330,10 +1304,26 @@ about .about-content .experience{
     margin-top: 10px;
 }
 
+.contact form.contact-box button:disabled{
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
 .contact .contact-success{
     margin-top: 14px;
     font-weight: 700;
     color: var(--text-black-900);
+}
+
+.contact .contact-error{
+    margin-top: 14px;
+    font-weight: 700;
+    color: #b91c1c;
+}
+
+body.dark .contact .contact-error{
+    color: #f87171;
 }
 
 .contact .hidden{
@@ -1351,9 +1341,11 @@ about .about-content .experience{
 
 @media (max-width: 991px){
     .projects .project-featured .project-thumb{
-        flex: 0 0 100%;
+        flex: 0 0 auto;
+        width: 100%;
         max-width: 100%;
         min-height: 200px;
+        height: 280px;
     }
     .projects .project-featured{
         flex-direction: column;
@@ -1364,6 +1356,9 @@ about .about-content .experience{
 }
 
 @media (max-width: 767px){
+    .projects .project-featured .project-thumb{
+        height: 220px;
+    }
     .projects .project-meta h3{
         font-size: 20px;
     }

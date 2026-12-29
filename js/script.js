@@ -1,61 +1,118 @@
 // Portfolio JS
-// (kept minimal; Skills bars animate on viewport entry)
 
 (function () {
-  function animateSkills() {
-    const skillsSection = document.querySelector('#skills');
-    if (!skillsSection) return;
-
-    const bars = skillsSection.querySelectorAll('.progress-in[data-progress]');
-    if (!bars.length) return;
-
-    // Ensure bars start collapsed
-    bars.forEach((bar) => {
-      bar.style.width = '0%';
-    });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-
-          bars.forEach((bar) => {
-            const val = bar.getAttribute('data-progress');
-            bar.style.width = val + '%';
-          });
-
-          // Animate once
-          observer.disconnect();
-          break;
-        }
-      },
-      { threshold: 0.25 }
+  function isPlaceholderEndpoint(url) {
+    if (!url) return true;
+    const trimmed = url.trim();
+    const lower = trimmed.toLowerCase();
+    return (
+      trimmed === '#' ||
+      lower.includes('paste') ||
+      lower.includes('your_formspree_id') ||
+      lower.includes('your_form_id') ||
+      lower.includes('placeholder') ||
+      !/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(trimmed)
     );
-
-    observer.observe(skillsSection);
   }
 
   function setupContactForm() {
     const form = document.querySelector('#contact-form');
     const successEl = document.querySelector('#contact-success');
-    if (!form || !successEl) return;
+    const errorEl = document.querySelector('#contact-error');
+    const submitBtn = document.querySelector('#contact-submit') || form?.querySelector('button[type="submit"]');
+    if (!form || !successEl || !errorEl || !submitBtn) return;
 
-    form.addEventListener('submit', (e) => {
+    let hideTimer = null;
+    const defaultBtnText = submitBtn.textContent;
+
+    function showStatus(targetEl, message) {
+      successEl.classList.add('hidden');
+      errorEl.classList.add('hidden');
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      if (message) {
+        targetEl.textContent = message;
+      }
+      targetEl.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      // Basic frontend-only success UX
-      successEl.classList.remove('hidden');
-      form.reset();
+      if (submitBtn.disabled) return;
 
-      // Auto-hide after a bit (optional UX)
-      setTimeout(() => {
-        successEl.classList.add('hidden');
-      }, 6000);
+      const formData = new FormData(form);
+      // Honeypot spam check: silently drop bot submissions
+      if (String(formData.get('_gotcha') || '').trim() !== '') {
+        return;
+      }
+
+      const name = String(formData.get('name') || '').trim();
+      const email = String(formData.get('email') || '').trim();
+      const subject = String(formData.get('subject') || '').trim();
+      const message = String(formData.get('message') || '').trim();
+      if (!name || !email || !subject || !message) {
+        showStatus(errorEl, 'Please fill in all fields before sending.');
+        return;
+      }
+
+      const endpoint = form.getAttribute('action') || '';
+      if (isPlaceholderEndpoint(endpoint)) {
+        showStatus(
+          errorEl,
+          'Contact form is not connected yet. Please email tanishshinde0805@gmail.com directly.'
+        );
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      successEl.classList.add('hidden');
+      errorEl.classList.add('hidden');
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: formData,
+          headers: { Accept: 'application/json' },
+        });
+
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch (_) {
+          payload = null;
+        }
+
+        if (!response.ok) {
+          const apiMsg =
+            payload && Array.isArray(payload.errors) && payload.errors.length
+              ? payload.errors.map((err) => err.message).filter(Boolean).join(', ')
+              : 'Could not send your message. Please try again or email tanishshinde0805@gmail.com.';
+          showStatus(errorEl, apiMsg);
+          return;
+        }
+
+        showStatus(successEl, "Message sent! I'll get back to you soon.");
+        form.reset();
+        hideTimer = setTimeout(() => {
+          successEl.classList.add('hidden');
+        }, 6000);
+      } catch (_) {
+        showStatus(
+          errorEl,
+          'Network error while sending. Your message was kept—please try again or email tanishshinde0805@gmail.com.'
+        );
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultBtnText;
+      }
     });
   }
 
   function init() {
-    animateSkills();
     setupContactForm();
   }
 
@@ -67,9 +124,9 @@
 })();
 var typed = new Typed(".typing", {
     strings: [
-        "a Student",
-        "an Aspiring MERN Stack Developer",
-        "an AI / ML Enthusiast"
+        "an AI & ML Developer",
+        "a Full-Stack Web Developer",
+        "a Computer Science Student"
     ],
     typeSpeed: 100,
     backSpeed: 60,
@@ -79,9 +136,9 @@ var typed = new Typed(".typing", {
 var typedAbout = new Typed(".typing-about", {
     strings: [
         "an Aspiring AI Engineer",
-        "President, Rotaract Club DYPIU",
-        "a MERN Stack Learner",
-        "passionate about technology"
+        "IPP, Rotaract Club DYPIU",
+        "a Python & Web Developer",
+        "building AI & web systems"
     ],
     typeSpeed: 100,
     backSpeed: 60,
